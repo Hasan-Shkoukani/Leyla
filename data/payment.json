@@ -1,0 +1,11 @@
+{
+ "holder": "Example Holder",
+ "bank": "Example Bank",
+ "iban": "TR00 0000 0000 0000 0000 0000",
+ "extra": "03",
+ "receipt_line": {
+  "tr": "Dekontu da benimle paylaşırmısınız lütfen",
+  "en": "Please also share the receipt with me",
+  "ru": "Пожалуйста, пришлите также чек об оплате"
+ }
+}
