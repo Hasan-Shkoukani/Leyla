@@ -1,0 +1,220 @@
+{
+ "nodes": [
+  {
+   "id": "demo-red-roses",
+   "type": "product",
+   "name": "Kırmızı Gül Buketi",
+   "category": "roses",
+   "colors": [
+    "red"
+   ],
+   "aliases": [],
+   "name_en": "Red Rose Bouquet",
+   "name_tr": "Kırmızı Gül Buketi",
+   "name_ru": "Букет красных роз",
+   "urls": [],
+   "url": null,
+   "image": "/api/dash/photo/demo-red-roses",
+   "description": "Fictional demonstration product. Replace with your own catalog.",
+   "description_en": null,
+   "description_ru": null,
+   "badges": [],
+   "same_day": true,
+   "before": null,
+   "pinned_price": 800.0
+  },
+  {
+   "id": "cat:roses",
+   "type": "category",
+   "name": "roses"
+  },
+  {
+   "id": "color:red",
+   "type": "color",
+   "name": "red"
+  },
+  {
+   "id": "demo-white-roses",
+   "type": "product",
+   "name": "Beyaz Gül Buketi",
+   "category": "roses",
+   "colors": [
+    "white"
+   ],
+   "aliases": [],
+   "name_en": "White Rose Bouquet",
+   "name_tr": "Beyaz Gül Buketi",
+   "name_ru": "Букет белых роз",
+   "urls": [],
+   "url": null,
+   "image": "/api/dash/photo/demo-white-roses",
+   "description": "Fictional demonstration product. Replace with your own catalog.",
+   "description_en": null,
+   "description_ru": null,
+   "badges": [],
+   "same_day": true,
+   "before": null,
+   "pinned_price": 1100.0
+  },
+  {
+   "id": "color:white",
+   "type": "color",
+   "name": "white"
+  },
+  {
+   "id": "demo-teddy",
+   "type": "product",
+   "name": "Peluş Ayı",
+   "category": "teddy bears",
+   "colors": [
+    "brown"
+   ],
+   "aliases": [],
+   "name_en": "Teddy Bear",
+   "name_tr": "Peluş Ayı",
+   "name_ru": "Плюшевый мишка",
+   "urls": [],
+   "url": null,
+   "image": "/api/dash/photo/demo-teddy",
+   "description": "Fictional demonstration product. Replace with your own catalog.",
+   "description_en": null,
+   "description_ru": null,
+   "badges": [],
+   "same_day": true,
+   "before": null,
+   "pinned_price": 450.0
+  },
+  {
+   "id": "cat:teddy bears",
+   "type": "category",
+   "name": "teddy bears"
+  },
+  {
+   "id": "color:brown",
+   "type": "color",
+   "name": "brown"
+  },
+  {
+   "id": "demo-chocolate",
+   "type": "product",
+   "name": "Çikolata Kutusu",
+   "category": "chocolate",
+   "colors": [
+    "brown"
+   ],
+   "aliases": [],
+   "name_en": "Chocolate Box",
+   "name_tr": "Çikolata Kutusu",
+   "name_ru": "Коробка шоколада",
+   "urls": [],
+   "url": null,
+   "image": "/api/dash/photo/demo-chocolate",
+   "description": "Fictional demonstration product. Replace with your own catalog.",
+   "description_en": null,
+   "description_ru": null,
+   "badges": [],
+   "same_day": true,
+   "before": null,
+   "pinned_price": 350.0
+  },
+  {
+   "id": "cat:chocolate",
+   "type": "category",
+   "name": "chocolate"
+  },
+  {
+   "id": "demo-pink-tulips",
+   "type": "product",
+   "name": "Pembe Lale Buketi",
+   "category": "other",
+   "colors": [
+    "pink"
+   ],
+   "aliases": [],
+   "name_en": "Pink Tulip Bouquet",
+   "name_tr": "Pembe Lale Buketi",
+   "name_ru": "Букет розовых тюльпанов",
+   "urls": [],
+   "url": null,
+   "image": "/api/dash/photo/demo-pink-tulips",
+   "description": "Fictional demonstration product. Replace with your own catalog.",
+   "description_en": null,
+   "description_ru": null,
+   "badges": [],
+   "same_day": true,
+   "before": null,
+   "pinned_price": 900.0
+  },
+  {
+   "id": "cat:other",
+   "type": "category",
+   "name": "other"
+  },
+  {
+   "id": "color:pink",
+   "type": "color",
+   "name": "pink"
+  },
+  {
+   "id": "business",
+   "type": "business",
+   "name": "Leyla Demo Shop",
+   "company": "Leyla Demo Shop",
+   "email": "hello@example.com",
+   "address": "Configure your shop address",
+   "hours": "08:00-23:00"
+  }
+ ],
+ "edges": [
+  {
+   "from": "demo-red-roses",
+   "to": "cat:roses",
+   "rel": "in_category"
+  },
+  {
+   "from": "demo-red-roses",
+   "to": "color:red",
+   "rel": "has_color"
+  },
+  {
+   "from": "demo-white-roses",
+   "to": "cat:roses",
+   "rel": "in_category"
+  },
+  {
+   "from": "demo-white-roses",
+   "to": "color:white",
+   "rel": "has_color"
+  },
+  {
+   "from": "demo-teddy",
+   "to": "cat:teddy bears",
+   "rel": "in_category"
+  },
+  {
+   "from": "demo-teddy",
+   "to": "color:brown",
+   "rel": "has_color"
+  },
+  {
+   "from": "demo-chocolate",
+   "to": "cat:chocolate",
+   "rel": "in_category"
+  },
+  {
+   "from": "demo-chocolate",
+   "to": "color:brown",
+   "rel": "has_color"
+  },
+  {
+   "from": "demo-pink-tulips",
+   "to": "cat:other",
+   "rel": "in_category"
+  },
+  {
+   "from": "demo-pink-tulips",
+   "to": "color:pink",
+   "rel": "has_color"
+  }
+ ]
+}
