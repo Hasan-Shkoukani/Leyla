@@ -14,7 +14,7 @@ A FastAPI service running a flower shop's sales assistant on **WhatsApp (Cloud A
 | `dashboard.py` | 1,211 | Dashboard REST API (orders, CRM, products, accounts, team, reports, sandbox proxy) |
 | `fast.py` | 193 | Code-only answers (greetings, hours) and the pre-search planner `plan_search` |
 | `receipt.py` | 123 | Receipt text extraction (OCR hook, PDF, DOCX, text) and amount/account/date checks |
-| `docs_pdf.py` | 234 | Quotation, sales order, invoice, report PDFs (English + Turkish) |
+| `docs_pdf.py` | 234 | Invoice, order request, receipt, report PDFs (English + Turkish) |
 | `refresh_catalog.py`, `prices.py`, `build_graph.py`, `scraper/` | | Nightly catalog scrape, price fetch, graph build |
 | `dl/` | | Photo matcher (open_clip ViT-B/32 index) |
 | `tgbot.py`, `sandbox.py` | 99, 70 | Telegram transport; isolated second instance for the Simulation tab |
@@ -191,7 +191,7 @@ FAST_TOOLS = {"flowers_lookup", "catalog_overview", "count_products", "product_d
 | `create_order_for_person` | `person_name:string, person_phone?:string, same_as?:string, items?:array, recipient_name?:string, recipient_phone?:string, address?:string, delivery_date?:string, delivery_type?:string, note?:string, ordered_via?:string, paid?:string, expect_message?:string` | The owner says someone ORDERED IN PERSON / by phone / outside the chat ("Khaled ordered the same as Yusif, he sends it to his girlfriend Samera, he stays in Famagusta 504, +905550008001"): create the order for him. |
 | `link_person_to_number` | `order_id:integer, phone:string` | An in-person customer (an order made by the owner for someone without a number) gave his number: all his orders now belong to that number, so he is on track when he writes to the bot. |
 | `sales_report` | `period?:string` | The owner asks for a report: period = day (the night "Z-report": what was done today) / week / month. |
-| `mark_order_shipped` | `order_id:integer` | The owner says an order is OUT FOR DELIVERY / shipped / sent / on its way (only after its payment was confirmed and the invoice sent): the order moves to the history and the customer is told it is out for delivery. |
+| `mark_order_shipped` | `order_id:integer` | The owner says an order is OUT FOR DELIVERY / shipped / sent / on its way (only after its payment was confirmed and the receipt sent): the order moves to the history and the customer is told it is out for delivery. |
 | `add_custom_item` | `name?:string, price?:number, category?:string, description?:string, colors?:string, link?:string, use_last_photo?:boolean` | Add an item the shop sells that is not on the websites. |
 | `update_item` | `item?:string, field?:string, value?:string, product_id?:string` | Change ONE catalog item, found by its name or link (nothing is re-scraped). |
 | `refresh_item` | `item?:string, product_id?:string, discard_my_edits?:boolean` | Re-read ONE scraped item from its own web page (name, description, photos) after the shop changed it on the website, found by name or link. |
@@ -225,9 +225,9 @@ Read-only fast-model subset: `business_info_lookup`, `catalog_overview`, `conver
 ## 6. Business logic
 **Statuses** (`core.py`): `pending` → `quote`/`quoted` (custom item awaiting the owner's price) → `awaiting_payment` → `payment_review` (receipt in) → `confirmed` (paid, final) → `completed` (shipped); `rejected`/`cancelled` = Lost. `OPEN=(pending,quote,quoted)`, `LOCKED=(awaiting_payment,payment_review,confirmed,completed)`.
 
-**Flow (code + prompt):** items → form → delivery choice → customer confirms the whole order incl. delivery fee and total (`confirm_item_list`; signature covers items and delivery details) → owner confirms (`decide_order`) → quotation PDF + bank details (code-written; the LLM words only two lines) → receipt → automatic check (`receipt.py`: amount, receiving IBAN, date, own-document detection) → owner confirms payment (`owner_says_ok`: explicit yes required; complaints never confirm).
+**Flow (code + prompt):** items → form → delivery choice → customer confirms the whole order incl. delivery fee and total (`confirm_item_list`; signature covers items and delivery details) → owner confirms (`decide_order`) → invoice PDF + bank details (code-written; the LLM words only two lines) → receipt → automatic check (`receipt.py`: amount, receiving IBAN, date, own-document detection) → owner confirms payment (`owner_says_ok`: explicit yes required; complaints never confirm).
 
-**Edits / cancellations:** before final payment confirmation an edit applies at once and re-quotes (`change_apply(requote=True)`, status back to `pending`) and a cancel just cancels (undo within 30 min); after payment the owner decides (`change_request` stored; approval sends a new quotation with a code-written "why the total changed"; an approved cancel books a loss and deducts the sale).
+**Edits / cancellations:** before final payment confirmation an edit applies at once and re-quotes (`change_apply(requote=True)`, status back to `pending`) and a cancel just cancels (undo within 30 min); after payment the owner decides (`change_request` stored; approval sends a new invoice with a code-written "why the total changed"; an approved cancel books a loss and deducts the sale).
 
 **Prices:** `prices.json` merged into the graph, refreshed nightly 02:00-05:00 and on demand; the model may only state amounts that appear in a tool result.
 **Delivery:** `data/delivery.json` areas (minimum, departure, jet fee); one shipment = one fee; owner note when the time is outside 08:00-23:00.
