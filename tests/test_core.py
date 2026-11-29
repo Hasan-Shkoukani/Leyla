@@ -1494,11 +1494,13 @@ def test_unseen_photo_is_kept_for_the_real_comment_and_never_lost_or_resent():
     assert "never ask the customer to resend" in agent.PROMPT
 
 
-def test_graph_json_holds_no_price_at_all():
+def test_graph_json_contains_only_the_fictional_local_catalog():
     g = json.loads((ROOT / "data/graph.json").read_text(encoding="utf-8"))
+    sample = json.loads((ROOT / "data/site.sample.json").read_text(encoding="utf-8"))
+    assert g == build_graph.build(sample)
     prods = [n for n in g["nodes"] if n["type"] == "product"]
-    assert prods and all(not any("price" in k for k in n) and n.get("url") for n in prods)
-    assert json.dumps(g["nodes"]).count("price") == 0 or all("price" not in k for n in prods for k in n)
+    assert prods and all(n["id"].startswith("demo-") and n.get("pinned_price", 0) > 0
+                         and not n.get("url") and not n.get("urls") and not n.get("before") for n in prods)
 
 
 def test_an_update_that_stores_a_new_price_shows_up_at_once_for_the_next_customer():
