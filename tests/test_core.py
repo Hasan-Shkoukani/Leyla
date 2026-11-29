@@ -69,15 +69,24 @@ def env(tmp_path, monkeypatch):
                      RATE_MESSAGES="1000", INTERPRET="0", META_TEST_MODE="0", WAHA_API_KEY="", WAHA_WEBHOOK_SECRET="", WHATSAPP_TOKEN="", PHONE_NUMBER_ID="", TELEGRAM_TOKEN="", TELEGRAM_SECRET="", PUBLIC_URL="", ADMIN_TELEGRAM="").items():  # tests never touch the real channels in .env
         monkeypatch.setenv(k, v)
     build_graph.main(ROOT / "data/raw/site.sample.json", tmp_path / "graph.json")
-    # prices are never in the graph: serve them from a fake "website" (url -> price) that tests can change like a shop owner would
+    # prices are never in the graph: serve them from a fake "website" (url -> price) that tests can change like a shop owner would.
+    # core.graph() strips product links, so the fixture hands every sample product a made-up one (idempotent, applied after each load).
     import prices
     PRICES.clear()
-    for src in ("data/raw/site.sample.json", "data/raw/site.json"):
-        for p_ in json.loads((ROOT / src).read_text(encoding="utf-8"))["products"]:
-            price_ = p_.get("sale_price") or p_["price"]
-            for u_ in [p_.get("url"), p_.get("alt_url"), *[x_["url"] for x_ in p_.get("urls") or []]]:
-                if u_:
-                    PRICES.setdefault(u_, core.D(price_))
+    raw = {p_["name"]: p_.get("sale_price") or p_["price"] for p_ in json.loads((ROOT / "data/raw/site.sample.json").read_text(encoding="utf-8"))["products"]}
+    orig_graph = core.graph
+
+    def graph_with_links():
+        nodes, by = orig_graph()
+        for n_ in nodes.values():
+            if n_.get("type") == "product" and not n_.get("custom") and not n_.get("url"):
+                n_["url"], n_["urls"] = f"https://shop.test/{n_['id']}", [f"https://shop.test/{n_['id']}"]
+        return nodes, by
+
+    monkeypatch.setattr(core, "graph", graph_with_links)
+    for n_ in graph_with_links()[0].values():
+        if n_.get("type") == "product" and n_["name"] in raw:
+            PRICES.setdefault(n_["url"], core.D(raw[n_["name"]]))
     PRICES.live = False
     sync_prices()  # the stored prices start as what the fake website says
     PRICES.live = True
